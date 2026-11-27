@@ -1,0 +1,94 @@
+digraph ShoeOrderER {
+  graph [rankdir=LR, splines=ortho, nodesep=0.62, ranksep=1.05, bgcolor="white", pad=0.25, fontname="Arial", label="ER-модель базы данных системы оформления заказа обуви", labelloc=t, fontsize=20];
+  node [shape=plain, fontname="Arial", fontsize=10];
+  edge [fontname="Arial", fontsize=9, color="#4c5965", penwidth=1.35, arrowsize=0.8];
+
+  categories [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#3d5b78">
+      <TR><TD BGCOLOR="#dbe7f1"><B>categories</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> category_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">category_name : VARCHAR(100), UNIQUE</TD></TR>
+    </TABLE>>];
+
+  products [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#3d5b78">
+      <TR><TD BGCOLOR="#dbe7f1"><B>products</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> product_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">article : VARCHAR(50), UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">product_name : VARCHAR(200)</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> category_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">brand, description : TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">price : NUMERIC(12,2)</TD></TR>
+      <TR><TD ALIGN="LEFT">image_path : TEXT</TD></TR>
+      <TR><TD ALIGN="LEFT">is_active : BOOLEAN</TD></TR>
+    </TABLE>>];
+
+  sizes [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#3d5b78">
+      <TR><TD BGCOLOR="#dbe7f1"><B>sizes</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> size_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">size_value : VARCHAR(12), UNIQUE</TD></TR>
+    </TABLE>>];
+
+  product_sizes [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#3d5b78">
+      <TR><TD BGCOLOR="#e5eee2"><B>product_sizes</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> product_size_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> product_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> size_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">initial_quantity : INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">stock_quantity : INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">UNIQUE (product_id, size_id)</TD></TR>
+    </TABLE>>];
+
+  employees [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#725c83">
+      <TR><TD BGCOLOR="#eee5f4"><B>employees</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> employee_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">login : VARCHAR(80), UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">last_name, first_name, middle_name</TD></TR>
+      <TR><TD ALIGN="LEFT">phone, email</TD></TR>
+      <TR><TD ALIGN="LEFT">role : Manager / Administrator</TD></TR>
+      <TR><TD ALIGN="LEFT">is_active : BOOLEAN</TD></TR>
+    </TABLE>>];
+
+  customers [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#725c83">
+      <TR><TD BGCOLOR="#eee5f4"><B>customers</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> customer_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">full_name : VARCHAR(200)</TD></TR>
+      <TR><TD ALIGN="LEFT">phone : VARCHAR(32), UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">email : VARCHAR(254), UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">created_at : TIMESTAMP</TD></TR>
+    </TABLE>>];
+
+  orders [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#9a7040">
+      <TR><TD BGCOLOR="#f5e9d8"><B>orders</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> order_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">order_number : VARCHAR(30), UNIQUE</TD></TR>
+      <TR><TD ALIGN="LEFT">order_date : TIMESTAMP</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> customer_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">status : New / Completed / Cancelled</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> created_by : BIGINT</TD></TR>
+    </TABLE>>];
+
+  order_items [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#9a7040">
+      <TR><TD BGCOLOR="#f5e9d8"><B>order_items</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B> order_item_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> order_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT"><B>FK</B> product_size_id : BIGINT</TD></TR>
+      <TR><TD ALIGN="LEFT">quantity : INTEGER</TD></TR>
+      <TR><TD ALIGN="LEFT">unit_price : NUMERIC(12,2)</TD></TR>
+      <TR><TD ALIGN="LEFT">UNIQUE (order_id, product_size_id)</TD></TR>
+    </TABLE>>];
+
+  categories -> products [label="1 : N"];
+  products -> product_sizes [label="1 : N"];
+  sizes -> product_sizes [label="1 : N"];
+  customers -> orders [label="1 : N"];
+  employees -> orders [label="1 : N"];
+  orders -> order_items [label="1 : N"];
+  product_sizes -> order_items [label="1 : N"];
+}
